@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCMS · Collateral Risk Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0c1622;          /* deep desk navy */
+    --panel:#13212f;        /* raised panel   */
+    --panel-2:#182a3a;
+    --line:#243a4d;
+    --paper:#e8eef3;        /* primary text   */
+    --muted:#7d93a6;        /* secondary text */
+    --copper:#d99a4e;       /* brand accent / calls due */
+    --teal:#46b39d;         /* collateralised / healthy */
+    --red:#d96872;          /* exposure / breach */
+    --blue:#5b8bbd;         /* neutral data */
+    --display:"Space Grotesk",system-ui,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:
+      radial-gradient(1200px 500px at 80% -10%, #16293a 0%, transparent 60%),
+      var(--ink);
+    color:var(--paper);font-family:var(--display);
+    -webkit-font-smoothing:antialiased;min-height:100vh;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
+
+  /* ---- header strip ---- */
+  header{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;
+  }
+  .brand h1{font-size:20px;font-weight:700;letter-spacing:.04em;margin:0}
+  .brand .sub{color:var(--muted);font-family:var(--mono);font-size:11px;
+    letter-spacing:.18em;text-transform:uppercase;margin-top:6px}
+  .stats{display:flex;gap:26px;flex-wrap:wrap}
+  .stat{text-align:right}
+  .stat .k{color:var(--muted);font-family:var(--mono);font-size:10px;
+    letter-spacing:.16em;text-transform:uppercase}
+  .stat .v{font-family:var(--mono);font-size:19px;font-weight:600;margin-top:3px}
+  .live{display:inline-flex;align-items:center;gap:7px;color:var(--teal);
+    font-family:var(--mono);font-size:11px;letter-spacing:.1em}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);
+    box-shadow:0 0 0 0 rgba(70,179,157,.6);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(70,179,157,.55)}
+    70%{box-shadow:0 0 0 8px rgba(70,179,157,0)}100%{box-shadow:0 0 0 0 rgba(70,179,157,0)}}
+
+  /* ---- layout ---- */
+  .grid{display:grid;grid-template-columns:230px 1fr 290px;gap:18px;margin-top:20px}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+  .col h2{font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:500}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+
+  /* ---- market ticker ---- */
+  .mkt{padding:14px}
+  .mkt-row{display:flex;justify-content:space-between;align-items:baseline;
+    padding:11px 0;border-bottom:1px solid var(--line)}
+  .mkt-row:last-child{border-bottom:none}
+  .mkt-name{font-family:var(--mono);font-size:12px;color:var(--paper);letter-spacing:.05em}
+  .mkt-vol{font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .mkt-price{font-family:var(--mono);font-size:16px;font-weight:600;transition:color .25s}
+  .up{color:var(--teal)} .down{color:var(--red)}
+
+  /* ---- counterparty board (signature) ---- */
+  .cp{padding:16px 18px;margin-bottom:14px}
+  .cp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+  .cp-name{font-size:16px;font-weight:500}
+  .cp-rating{font-family:var(--mono);font-size:10px;color:var(--muted);
+    border:1px solid var(--line);padding:2px 7px;border-radius:4px;margin-left:9px}
+  .badge{font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+    padding:3px 9px;border-radius:5px;text-transform:uppercase}
+  .badge.CALL{background:rgba(217,154,78,.16);color:var(--copper);border:1px solid rgba(217,154,78,.4)}
+  .badge.RETURN{background:rgba(91,139,189,.16);color:var(--blue);border:1px solid rgba(91,139,189,.4)}
+  .badge.NONE{background:rgba(70,179,157,.14);color:var(--teal);border:1px solid rgba(70,179,157,.35)}
+
+  .gauge{position:relative;height:12px;background:var(--panel-2);
+    border-radius:7px;overflow:hidden;margin:6px 0 10px}
+  .gauge-fill{height:100%;width:0;border-radius:7px;transition:width .5s ease, background .3s}
+  .gauge-req{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--paper);opacity:.7}
+  .cp-figs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+  .fig .k{font-family:var(--mono);font-size:9px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--muted)}
+  .fig .v{font-family:var(--mono);font-size:14px;font-weight:500;margin-top:3px}
+  .fig .v.exp{color:var(--red)} .fig .v.pos{color:var(--teal)}
+  .trades{margin-top:13px;border-top:1px solid var(--line);padding-top:11px;
+    display:flex;flex-wrap:wrap;gap:8px}
+  .pill{font-family:var(--mono);font-size:10px;color:var(--muted);
+    background:var(--panel-2);border-radius:5px;padding:4px 8px}
+  .pill b{color:var(--paper);font-weight:500}
+
+  /* ---- margin call feed ---- */
+  .feed{padding:6px 0;max-height:560px;overflow:auto}
+  .feed-item{padding:11px 16px;border-bottom:1px solid var(--line);
+    animation:slidein .4s ease}
+  @keyframes slidein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .feed-item .ftop{display:flex;justify-content:space-between;align-items:center}
+  .feed-dir{font-family:var(--mono);font-size:10px;letter-spacing:.1em}
+  .feed-dir.CALL{color:var(--copper)} .feed-dir.RETURN{color:var(--blue)}
+  .feed-amt{font-family:var(--mono);font-size:14px;font-weight:600}
+  .feed-name{color:var(--muted);font-size:12px;margin-top:3px}
+  .feed-tick{font-family:var(--mono);font-size:9px;color:var(--muted)}
+  .empty{padding:20px 16px;color:var(--muted);font-family:var(--mono);font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Collateral Risk Desk</h1>
+      <div class="sub">Real-Time Derivatives &amp; Collateral Management</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Net Exposure</div><div class="v" id="s-exp">—</div></div>
+      <div class="stat"><div class="k">Collateral Held</div><div class="v" id="s-pos">—</div></div>
+      <div class="stat"><div class="k">Risk-Free Rate</div><div class="v" id="s-rate">—</div></div>
+      <div class="stat"><div class="k">Session</div><div class="v live"><span class="dot"></span><span id="s-tick">0</span></div></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+      <h2>Market</h2>
+      <div class="card mkt" id="market"></div>
+    </div>
+
+    <div class="col">
+      <h2>Counterparty Coverage</h2>
+      <div id="cps"></div>
+    </div>
+
+    <div class="col">
+      <h2>Margin Call Feed</h2>
+      <div class="card feed" id="feed">
+        <div class="empty">Waiting for the first valuation…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const fmt = n => (n<0?"-":"") + "$" + Math.abs(Math.round(n)).toLocaleString();
+const lastPrice = {};
+
+function renderMarket(spots){
+  const el = document.getElementById("market");
+  el.innerHTML = spots.map(s=>{
+    const prev = lastPrice[s.name];
+    const cls = prev===undefined ? "" : (s.price>=prev ? "up":"down");
+    lastPrice[s.name]=s.price;
+    const price = s.name==="FX_EURUSD" ? s.price.toFixed(4) : s.price.toLocaleString(undefined,{maximumFractionDigits:1});
+    return `<div class="mkt-row">
+      <div><div class="mkt-name">${s.name}</div>
+      <div class="mkt-vol">vol ${(s.vol*100).toFixed(1)}%</div></div>
+      <div class="mkt-price ${cls}">${price}</div></div>`;
+  }).join("");
+}
+
+function gaugeColor(c){
+  if(c>=0.999) return "var(--teal)";
+  if(c>=0.85)  return "var(--copper)";
+  return "var(--red)";
+}
+
+function renderCps(cps){
+  const el = document.getElementById("cps");
+  el.innerHTML = cps.map(cp=>{
+    const cov = Math.max(0,Math.min(cp.coverage,1));
+    const trades = cp.trades.map(t=>
+      `<span class="pill">${t.id} ${t.instrument}·${t.underlying} <b>${fmt(t.mtm)}</b></span>`).join("");
+    const expCls = cp.exposure>=0 ? "exp" : "pos";
+    return `<div class="card cp">
+      <div class="cp-top">
+        <div><span class="cp-name">${cp.name}</span><span class="cp-rating">${cp.rating}</span></div>
+        <span class="badge ${cp.direction}">${cp.direction==="NONE"?"balanced":cp.direction+" "+fmt(cp.amount)}</span>
+      </div>
+      <div class="gauge">
+        <div class="gauge-fill" style="width:${(cov*100).toFixed(1)}%;background:${gaugeColor(cp.coverage)}"></div>
+        <div class="gauge-req" style="left:calc(100% - 1px)"></div>
+      </div>
+      <div class="cp-figs">
+        <div class="fig"><div class="k">Net Exposure</div><div class="v ${expCls}">${fmt(cp.exposure)}</div></div>
+        <div class="fig"><div class="k">Required</div><div class="v">${fmt(cp.required)}</div></div>
+        <div class="fig"><div class="k">Posted (net)</div><div class="v">${fmt(cp.posted)}</div></div>
+      </div>
+      <div class="trades">${trades}</div>
+    </div>`;
+  }).join("");
+}
+
+function pushFeed(calls, tick){
+  if(!calls.length) return;
+  const feed = document.getElementById("feed");
+  if(feed.querySelector(".empty")) feed.innerHTML="";
+  calls.forEach(c=>{
+    const item = document.createElement("div");
+    item.className="feed-item";
+    item.innerHTML=`<div class="ftop">
+        <span class="feed-dir ${c.direction}">${c.direction}</span>
+        <span class="feed-amt">${fmt(c.amount)}</span></div>
+      <div class="feed-name">${c.name}</div>
+      <div class="feed-tick">tick ${tick}</div>`;
+    feed.prepend(item);
+  });
+  while(feed.children.length>40) feed.removeChild(feed.lastChild);
+}
+
+const es = new EventSource("/stream");
+es.onmessage = e=>{
+  const d = JSON.parse(e.data);
+  document.getElementById("s-exp").textContent = fmt(d.total_exposure);
+  document.getElementById("s-pos").textContent = fmt(d.total_posted);
+  document.getElementById("s-rate").textContent = (d.rate*100).toFixed(2)+"%";
+  document.getElementById("s-tick").textContent = "tick "+d.tick;
+  renderMarket(d.spots);
+  renderCps(d.counterparties);
+  pushFeed(d.new_calls, d.tick);
+};
+es.onerror = ()=>{ document.querySelector(".dot").style.background="var(--red)"; };
+</script>
+</body>
+</html>

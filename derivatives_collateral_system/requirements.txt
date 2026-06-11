@@ -1,0 +1,3 @@
+# Core engine uses only the Python standard library.
+# Flask is required only for the optional web dashboard (run_dashboard.py).
+flask>=3.0
